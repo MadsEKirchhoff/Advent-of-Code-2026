@@ -61,6 +61,10 @@ Example:
 yarn start 1
 ```
 
+## Debugging in VS Code
+
+Open **Run and Debug**, select **Debug Advent of Code day**, and start debugging. Enter the day number when prompted, then set breakpoints in that day's `src/dayXX/index.ts` file. VS Code attaches to the Node process that runs the compiled solution while `aocrunner` keeps its normal watch mode.
+
 ---
 
 ## Results

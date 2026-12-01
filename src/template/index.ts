@@ -17,11 +17,14 @@ const part1 = (rawInput: string) => {
 //   return
 // }
 
+const testInput = 
+``
+
 run({
   part1: {
     tests: [
       {
-        input: ``,
+        input: testInput,
         expected: "",
       },
     ],
@@ -30,7 +33,7 @@ run({
   // part2: {
   //   tests: [
   //      {
-  //        input: ``,
+  //        input: testInput,
   //        expected: "",
   //      },
   //   ],
