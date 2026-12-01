@@ -23,7 +23,6 @@ function getMostFrequentNumbers(rawInput: string) {
 
   const numberFrequency = input.reduce((acc, curr) => {
     const num = curr;
-    console.log(num);
     acc.set(num, (acc.get(num) || 0) + 1);
     return acc;
   }, numberFrequencyMap);
