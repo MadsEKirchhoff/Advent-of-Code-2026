@@ -84,9 +84,9 @@ Both parts: -
 
 ```
 Day 02
-Time part 1: -
+Time part 1: 28.755ms
 Time part 2: -
-Both parts: -
+Both parts: 28.755ms
 ```
 
 ```
