@@ -9,5 +9,7 @@ node_modules
 !.vscode/
 .vscode/*
 !.vscode/launch.json
+!.vscode/settings.json
+!.vscode/extensions.json
 .env
 dist

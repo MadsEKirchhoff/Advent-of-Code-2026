@@ -13,7 +13,7 @@
 
 ![Day](https://badgen.net/badge/01/%E2%98%86%E2%98%86/gray)
 ![Day](https://badgen.net/badge/02/%E2%98%86%E2%98%86/gray)
-![Day](https://badgen.net/badge/03/%E2%98%86%E2%98%86/gray)
+[![Day](https://badgen.net/badge/03/%E2%98%85%E2%98%85/green)](src/day03)
 ![Day](https://badgen.net/badge/04/%E2%98%86%E2%98%86/gray)
 ![Day](https://badgen.net/badge/05/%E2%98%86%E2%98%86/gray)
 ![Day](https://badgen.net/badge/06/%E2%98%86%E2%98%86/gray)
@@ -61,6 +61,10 @@ Example:
 yarn start 1
 ```
 
+## Formatting
+
+Run `yarn format` to format the source with Prettier. In VS Code, install the recommended Prettier extension to format TypeScript files automatically on save.
+
 ## Debugging in VS Code
 
 Open **Run and Debug**, select **Debug Advent of Code day**, and start debugging. Enter the day number when prompted, then set breakpoints in that day's `src/dayXX/index.ts` file. VS Code attaches to the Node process that runs the compiled solution while `aocrunner` keeps its normal watch mode.
@@ -88,8 +92,8 @@ Both parts: -
 ```
 Day 03
 Time part 1: -
-Time part 2: -
-Both parts: -
+Time part 2: 102.467ms
+Both parts: 102.467ms
 ```
 
 ```
@@ -247,8 +251,8 @@ Both parts: -
 ```
 
 ```
-Total stars: 0/50
-Total time: 0ms
+Total stars: 2/50
+Total time: 102.467ms
 ```
 
 <!--/RESULTS-->
