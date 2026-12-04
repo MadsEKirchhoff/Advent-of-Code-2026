@@ -50,9 +50,9 @@
     {
       "part1": {
         "solved": false,
-        "result": null,
+        "result": "8142",
         "attempts": [],
-        "time": null
+        "time": 99.7806
       },
       "part2": {
         "solved": false,
