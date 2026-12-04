@@ -51,8 +51,6 @@ const part2 = (rawInput: string) => {
               const x4 = x3 - xDiff
               const y4 = y3 - yDiff
 
-              // console.log(x,y, xRight, yDown, x3, y3, x4, y4);
-
               if (
                 [x3, x4].every((xn) => xn >= 0 && xn < xMax) &&
                 [y3, y4].every((yn) => yn >= 0 && yn < yMax)
