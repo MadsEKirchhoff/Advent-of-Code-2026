@@ -40,7 +40,6 @@ const part1 = (rawInput: string) => {
         return acc + instruction.length
       }
     }
-    console.log(row)
 
     return acc + row.length
   }, 0)
@@ -56,19 +55,25 @@ const part2 = (rawInput: string) => {
 
   for (let i = 1; i < row.length; i++) {
     const instruction = [...row.slice(0, i)]
-
+    // console.log(instruction.length)
     let correct = true
 
     outer: for (let j = 0; j < row.length; j += instruction.length) {
       const barcodeSlice = row.slice(j, j + instruction.length)
       for (let i = 0; i < instruction.length; i++) {
-        if (barcodeSlice.length < i) break
+        if (barcodeSlice.length <= i) break
         if (instruction[i] === "?" && barcodeSlice[i] !== "?") {
-          console.log(instruction)
           instruction[i] = barcodeSlice[i]
+          // console.log(instruction.join(""), barcodeSlice[i], i, barcodeSlice)
         }
 
         if (barcodeSlice[i] !== "?" && instruction[i] !== barcodeSlice[i]) {
+          // console.log(
+          //   barcodeSlice.length,
+          //   i,
+          //   barcodeSlice,
+          //   instruction.join(""),
+          // )
           correct = false
           break outer
         }
@@ -101,12 +106,12 @@ run({
     tests: [
       {
         input:
-          "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r",
+          "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??",
         expected: 16,
       },
     ],
     solution: part2,
   },
   trimTestInputs: true,
-  onlyTests: true,
+  onlyTests: false,
 })
