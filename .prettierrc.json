@@ -1,7 +1,7 @@
 {
   "arrowParens": "always",
   "bracketSpacing": true,
-  "printWidth": 80,
+  "printWidth": 160,
   "proseWrap": "preserve",
   "semi": false,
   "singleQuote": false,
