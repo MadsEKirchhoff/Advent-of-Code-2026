@@ -15,7 +15,7 @@
   "author": "Mads E Kirchhoff",
   "license": "ISC",
   "devDependencies": {
-    "@types/node": "^16.11.6",
+    "@types/node": "^26.6.11",
     "aocrunner": "^1.10.0",
     "prettier": "^2.8.0"
   },
