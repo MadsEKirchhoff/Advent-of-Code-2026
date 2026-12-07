@@ -92,7 +92,7 @@ function parseOperations(input: string[]) {
     if (str[0] === "*") return (input: number) => input * Number(str[1])
     if (str[0] === "/") return (input: number) => Math.floor(input / Number(str[1]))
     if (str === "bksp") return (input: number) => Math.floor(input / 10.0)
-    if (str == "oct") return (input: number) => Number(input.toString(8))
+    if (str === "oct") return (input: number) => Number(input.toString(8))
     if (str.includes("->")) {
       return (currentNum: number) => Number((currentNum + "").replaceAll(str[0], str[3]))
     } else return (input: number) => Number(input.toString() + str)
