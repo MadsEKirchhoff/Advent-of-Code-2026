@@ -47,10 +47,20 @@ const part1 = (rawInput: string) => {
 const part2 = (rawInput: string) => {
   const input = parseInput(rawInput)
 
+  const instrToLoc = new Map<string, string>()
+
   const locationInstrs = input.reduce((acc, current) => {
     const [loc, instr] = current.split(" is ")
     acc[loc] ??= []
     acc[loc] = [...acc[loc], instr]
+    if (instrToLoc.has(instr)) {
+      const existingLoc = instrToLoc.get(instr)
+      acc[loc] = [...acc[loc], "0,0 from " + existingLoc]
+      console.log(acc[loc])
+    }
+
+    instrToLoc.set(instr, loc)
+
     return acc
   }, {} as { [key: string]: string[] })
 
@@ -61,64 +71,113 @@ const part2 = (rawInput: string) => {
       acc[a] ??= []
       acc[a].push(["BETW", loc, b])
       acc[b] ??= []
-      acc[b].push(["BETW", loc])
+      acc[b].push(["BETW", loc, a])
       return acc
     } else if (instr.includes(" from ")) {
       const [coords, newLoc] = instr.split(" from ")
+      const [x, y] = coords.split(",")
       acc[newLoc] ??= []
-      acc[newLoc].push(["FROM", loc, coords[0], coords[1]])
+      acc[newLoc].push(["FROM", loc, x, y])
     }
 
     return acc
   }, {} as { [key: string]: string[][] })
 
-  const unknowns = new Set()
+  const unknowns = new Set<string>()
+  const knowns = new Map<string, number[]>()
 
-  const computeLocation = (location: string): number[] => {
+  const computeLocation = (location: string): number[] | undefined => {
+    if (knowns.has(location)) {
+      // console.log("I know you " + location)
+      return knowns.get(location)
+    }
     const instrs = locationInstrs[location]
-    console.log(location)
-    if (instrs)
+    // console.log("Location: " + location)
+    if (unknowns.has(location)) {
+      unknowns.add(location)
+      return
+    }
+    if (instrs) {
       for (const str of instrs) {
-        if (str.includes("at "))
-          return str
+        if (str.includes("at ")) {
+          unknowns.delete(location)
+          const coord = str
             .split("at ")[1]
             .split(",")
             .map((s) => Number(s))
-        else if (str.includes("between ")) {
+          knowns.set(location, coord)
+          return coord
+        } else if (str.includes("between ")) {
+          unknowns.add(location)
           const betweenPoints = str.split(/between | and /).filter(Boolean)
-          const [x1, y1] = computeLocation(betweenPoints[0])
-          const [x2, y2] = computeLocation(betweenPoints[1])
+          const [x1, y1] = computeLocation(betweenPoints[0]) || []
+          const [x2, y2] = computeLocation(betweenPoints[1]) || []
+
           // TODO: Are there culdesacs?
-          // if ([x1, x2, y1, y2].every((ef) => num))
-          return [(x1 + x2) / 2, (y1 + y2) / 2]
+          if (![x1, x2, y1, y2].every(Boolean)) continue
+          unknowns.delete(location)
+          const newCoord = [(x1 + x2) / 2, (y1 + y2) / 2]
+          knowns.set(location, newCoord)
+
+          return newCoord
         } else if (str.includes(" from ")) {
+          unknowns.add(location)
           const split = str.split(" from ")
-          const [x, y] = computeLocation(split[1])
+          const [x, y] = computeLocation(split[1]) || []
           const [xPlus, yPlus] = split[0].split(",").map((s) => Number(s))
-          return [x + xPlus, y + yPlus]
+          if (![x, y, xPlus, yPlus].every(Boolean)) continue
+          unknowns.delete(location)
+          const newLocal = [x + xPlus, y + yPlus]
+          knowns.set(location, newLocal)
+          return newLocal
         } else throw new Error(`Not parseable ${str}`)
       }
-    else {
+    }
+    if (reverseInstructions[location]) {
+      // console.log("Revers: " + location, reverseInstructions[location])
       const revInstr = reverseInstructions[location]
       for (const [mode, loc, a, b] of revInstr) {
         if (mode === "BETW") {
-          const [locX, locY] = computeLocation(loc)
-          const [xA, yA] = computeLocation(a)
-
+          unknowns.add(location)
+          const [locX, locY] = computeLocation(loc) || []
+          const [xA, yA] = computeLocation(a) || []
+          if (![xA, yA, locX, locY].every(Boolean)) continue
+          unknowns.delete(location)
+          const newCoord = [locX - xA + locX, locY - yA - locY]
+          knowns.set(location, newCoord)
           // // TODO: Are there culdesacs?
           // // if ([x1, x2, y1, y2].every((ef) => num))
-          return [locX - xA + locX, locY - yA - locY]
+          return newCoord
         } /* FROM */ else {
-          const [x, y] = computeLocation(loc)
+          unknowns.add(location)
+          const [x, y] = computeLocation(loc) || []
+          if (![x, y].every(Boolean)) continue
+
           const [xMinus, yMinus] = [Number(a), Number(b)]
-          return [xMinus - y, yMinus - y]
+          unknowns.delete(location)
+          const newCoord = [xMinus - x, yMinus - y]
+          knowns.set(location, newCoord)
+          return newCoord
         }
       }
-      throw new Error("No more instructions at all")
     }
+    return
   }
 
-  const result = computeLocation("X")
+  let result: number[] | undefined = []
+  let knownSize = 0
+  while (!result?.length) {
+    result = computeLocation("X")
+
+    const intersection = [...knowns.keys()].filter((key) => unknowns.has(key))
+    // console.log("Intersection " + intersection.join(","))
+
+    // unknowns.clear()
+    if (knownSize === knowns.size) break
+    knownSize = knowns.size
+  }
+  console.log(knowns.size, [...knowns.keys()].join(","))
+  console.log("\n" + [...unknowns].join(","))
 
   return result
 }
