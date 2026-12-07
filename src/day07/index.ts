@@ -58,7 +58,6 @@ const part2 = (rawInput: string) => {
       acc[loc] = [...acc[loc], "0,0 from " + existingLoc]
       console.log(acc[loc])
     }
-
     instrToLoc.set(instr, loc)
 
     return acc
@@ -113,8 +112,7 @@ const part2 = (rawInput: string) => {
           const [x1, y1] = computeLocation(betweenPoints[0]) || []
           const [x2, y2] = computeLocation(betweenPoints[1]) || []
 
-          // TODO: Are there culdesacs?
-          if (![x1, x2, y1, y2].every(Boolean)) continue
+          if (![x1, x2, y1, y2].every((value) => value !== undefined)) continue
           unknowns.delete(location)
           const newCoord = [(x1 + x2) / 2, (y1 + y2) / 2]
           knowns.set(location, newCoord)
@@ -125,7 +123,7 @@ const part2 = (rawInput: string) => {
           const split = str.split(" from ")
           const [x, y] = computeLocation(split[1]) || []
           const [xPlus, yPlus] = split[0].split(",").map((s) => Number(s))
-          if (![x, y, xPlus, yPlus].every(Boolean)) continue
+          if (![x, y, xPlus, yPlus].every((value) => value !== undefined)) continue
           unknowns.delete(location)
           const newLocal = [x + xPlus, y + yPlus]
           knowns.set(location, newLocal)
@@ -141,9 +139,9 @@ const part2 = (rawInput: string) => {
           unknowns.add(location)
           const [locX, locY] = computeLocation(loc) || []
           const [xA, yA] = computeLocation(a) || []
-          if (![xA, yA, locX, locY].every(Boolean)) continue
+          if (![xA, yA, locX, locY].every((value) => value !== undefined)) continue
           unknowns.delete(location)
-          const newCoord = [locX - xA + locX, locY - yA - locY]
+          const newCoord = [2 * locX - xA, 2 * locY - yA]
           knowns.set(location, newCoord)
           // // TODO: Are there culdesacs?
           // // if ([x1, x2, y1, y2].every((ef) => num))
@@ -151,11 +149,11 @@ const part2 = (rawInput: string) => {
         } /* FROM */ else {
           unknowns.add(location)
           const [x, y] = computeLocation(loc) || []
-          if (![x, y].every(Boolean)) continue
+          if (![x, y].every((value) => value !== undefined)) continue
 
           const [xMinus, yMinus] = [Number(a), Number(b)]
           unknowns.delete(location)
-          const newCoord = [xMinus - x, yMinus - y]
+          const newCoord = [x - xMinus, y - yMinus]
           knowns.set(location, newCoord)
           return newCoord
         }
@@ -180,6 +178,82 @@ const part2 = (rawInput: string) => {
   console.log("\n" + [...unknowns].join(","))
 
   return result
+}
+
+type Equation = {
+  // Left side: coefficient × location, summed together
+  terms: Map<string, number>
+  result: [number, number]
+}
+
+function indexInstructions(input: string[]): Map<string, Equation[]> {
+  const byLocation = new Map<string, Equation[]>()
+
+  function addEquation(entries: [string, number][], result: [number, number]) {
+    const terms = new Map<string, number>()
+
+    for (const [location, coefficient] of entries) {
+      terms.set(location, (terms.get(location) ?? 0) + coefficient)
+    }
+
+    for (const [location, coefficient] of terms) {
+      if (coefficient === 0) terms.delete(location)
+    }
+
+    if (terms.size === 0) {
+      if (result[0] !== 0 || result[1] !== 0) {
+        throw new Error("Contradictory equation")
+      }
+      return
+    }
+
+    const equation = { terms, result }
+
+    for (const location of terms.keys()) {
+      if (!byLocation.has(location)) byLocation.set(location, [])
+      byLocation.get(location)!.push(equation)
+    }
+  }
+
+  for (const line of input) {
+    const at = line.match(/^(\S+) is at ([+-]?\d+),([+-]?\d+)$/)
+    if (at) {
+      const [, location, x, y] = at
+      addEquation([[location, 1]], [Number(x), Number(y)])
+      continue
+    }
+
+    const from = line.match(/^(\S+) is ([+-]?\d+),([+-]?\d+) from (\S+)$/)
+    if (from) {
+      const [, location, x, y, origin] = from
+      // location - origin = offset
+      addEquation(
+        [
+          [location, 1],
+          [origin, -1],
+        ],
+        [Number(x), Number(y)],
+      )
+      continue
+    }
+
+    const between = line.match(/^(\S+) is between (\S+) and (\S+)$/)
+    if (between) {
+      const [, location, a, b] = between
+      // 2 × location - a - b = 0
+      addEquation(
+        [
+          [location, 2],
+          [a, -1],
+          [b, -1],
+        ],
+        [0, 0],
+      )
+      continue
+    }
+  }
+
+  return byLocation
 }
 
 const testInput = `A is at 10606,13707
